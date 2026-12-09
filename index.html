@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>French Spelling Bee &amp; Vocabulary Tutor</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'>FR</text></svg>" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-elevated: #172033;
+      --surface-alt: #1a2438;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-soft-text: #93c5fd;
+      --primary-soft-border: rgba(59, 130, 246, 0.34);
+      --accent: #6366f1;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.35);
+      --success-text: #6ee7b7;
+      --error: #f43f5e;
+      --error-bg: rgba(244, 63, 94, 0.12);
+      --error-border: rgba(244, 63, 94, 0.35);
+      --error-text: #fda4af;
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.32);
+      --warning-text: #fcd34d;
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(900px 480px at 12% -8%, rgba(59, 130, 246, 0.14), transparent 60%),
+        radial-gradient(800px 420px at 92% 4%, rgba(99, 102, 241, 0.11), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 52px;
+    }
+
+    .app-container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #233049;
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-soft-text);
+      border-color: var(--primary-soft-border);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Stats & Progress Bar */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Meaning Prompt Box */
+    .prompt-box {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(23, 32, 51, 0.95) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .prompt-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary-soft-text);
+      margin-bottom: 8px;
+    }
+
+    .prompt-meaning {
+      font-size: 1.6rem;
+      font-weight: 750;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .audio-controls button.speaking {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    /* Hint Box */
+    .hint-box {
+      display: none;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .hint-pattern {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.12em;
+      font-size: 1.05rem;
+      margin-left: 6px;
+    }
+
+    /* Input & Accents */
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .spelling-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .spelling-input::placeholder {
+      color: #64748b;
+    }
+
+    .spelling-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+
+    .spelling-input.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .spelling-input.incorrect {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .accents-panel {
+      margin-bottom: 16px;
+    }
+
+    .accents-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .accent-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .accent-btn {
+      min-width: 39px;
+      height: 39px;
+      padding: 0 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .accent-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-soft-text);
+      transform: translateY(-1px);
+    }
+
+    .accent-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Practice Action Row */
+    .practice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .practice-actions .btn-submit {
+      flex: 1 1 160px;
+      padding: 12px 18px;
+      font-size: 0.98rem;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      display: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .feedback-box.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .correct-word-reveal {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    /* Settings Strip inside Practice Card */
+    .practice-settings {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .voice-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.84rem;
+      max-width: 240px;
+      width: 100%;
+    }
+
+    /* Right Column: Word List & PDF Import */
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--surface-alt);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .drop-zone-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .drop-zone-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .status-msg {
+      font-size: 0.83rem;
+      padding: 8px 11px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .status-msg.visible {
+      display: block;
+    }
+
+    .status-msg.info {
+      background: var(--primary-soft);
+      color: var(--primary-soft-text);
+      border: 1px solid var(--primary-soft-border);
+    }
+
+    .status-msg.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-msg.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .textarea-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .word-textarea {
+      width: 100%;
+      min-height: 240px;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      resize: vertical;
+      color: var(--text);
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+
+    .word-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .list-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .list-actions button {
+      flex: 1 1 auto;
+    }
+
+    /* Empty / Complete States */
+    .session-complete {
+      display: none;
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    .session-complete.visible {
+      display: block;
+    }
+
+    .session-complete h2 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .session-complete p {
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .practice-body.hidden {
+      display: none;
+    }
+
+    .kbd-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .prompt-meaning {
+        font-size: 1.3rem;
+      }
+      .card {
+        padding: 16px;
+      }
+      .accent-btn {
+        min-width: 34px;
+        height: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge">FR</div>
+        <div>
+          <h1>French Spelling Bee &amp; Vocabulary Tutor</h1>
+          <p>Listen, spell with French accents, and master your vocabulary list</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="shuffleBtn" class="btn-secondary btn-sm" title="Shuffle the current word list">
+          Shuffle Words
+        </button>
+        <button type="button" id="resetProgressBtn" class="btn-secondary btn-sm" title="Reset current session score and progress">
+          Reset Progress
+        </button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Interactive Spelling Practice -->
+      <section class="card" aria-label="Spelling Practice">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Progress</div>
+            <div class="stat-value" id="progressCounter">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Score</div>
+            <div class="stat-value" id="scoreTracker">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value" id="streakTracker">0</div>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div id="practiceBody" class="practice-body">
+          <div class="prompt-box">
+            <div class="prompt-eyebrow">English Meaning</div>
+            <div class="prompt-meaning" id="meaningDisplay">Load or paste a word list to begin</div>
+            <div class="audio-controls">
+              <button type="button" id="speakFrenchBtn" class="btn-primary">
+                Pronounce French (Normal)
+              </button>
+              <button type="button" id="speakFrenchSlowBtn" class="btn-soft">
+                Slow Speed
+              </button>
+              <button type="button" id="speakEnglishBtn" class="btn-secondary">
+                Read Meaning (EN)
+              </button>
+            </div>
+          </div>
+
+          <div id="hintBox" class="hint-box" role="status">
+            Hint: <span id="hintText" class="hint-pattern"></span>
+          </div>
+
+          <div class="input-group">
+            <input
+              type="text"
+              id="spellingInput"
+              class="spelling-input"
+              placeholder="Type the French spelling here..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-label="French spelling input"
+            />
+          </div>
+
+          <div class="accents-panel">
+            <div class="accents-label">
+              <span>French Accent Keys (click to insert)</span>
+              <span id="strictModeBadge">Strict accents: ON</span>
+            </div>
+            <div class="accent-grid" id="accentGrid"></div>
+          </div>
+
+          <div id="feedbackBox" class="feedback-box" role="alert">
+            <div class="feedback-title" id="feedbackTitle"></div>
+            <div id="feedbackDetail"></div>
+          </div>
+
+          <div class="practice-actions">
+            <button type="button" id="hintBtn" class="btn-secondary">
+              Hint
+            </button>
+            <button type="button" id="submitBtn" class="btn-primary btn-submit">
+              Check Spelling
+            </button>
+            <button type="button" id="retryBtn" class="btn-soft" style="display: none;">
+              Retry
+            </button>
+            <button type="button" id="nextBtn" class="btn-success" style="display: none;">
+              Next Word
+            </button>
+          </div>
+
+          <div class="kbd-hint">
+            Tip: Press <strong>Enter</strong> to check your spelling, and press <strong>Enter</strong> again to move to the next word.
+          </div>
+        </div>
+
+        <div id="sessionComplete" class="session-complete">
+          <h2>Session Complete!</h2>
+          <p id="completeSummary">You finished all words in your list.</p>
+          <div class="complete-actions">
+            <button type="button" id="restartAllBtn" class="btn-primary">Practice All Words Again</button>
+            <button type="button" id="practiceMissedBtn" class="btn-soft" style="display: none;">
+              Practice Missed Words
+            </button>
+          </div>
+        </div>
+
+        <div class="practice-settings">
+          <div class="setting-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="strictAccentsToggle" checked />
+              Require strict accent marks
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="autoSpeakToggle" checked />
+              Auto-pronounce new word
+            </label>
+          </div>
+          <div class="setting-row">
+            <label for="frenchVoiceSelect" style="font-weight: 600;">French Voice:</label>
+            <select id="frenchVoiceSelect" class="voice-select" aria-label="Select French voice">
+              <option value="">Default French (fr-FR)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="spokenFeedbackToggle" checked />
+              Spoken English feedback ("Correct" / "Incorrect")
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Input & PDF Import -->
+      <aside class="card" aria-label="Word List and PDF Import">
+        <div class="card-header">
+          <h2 class="card-title">Word List &amp; PDF Import</h2>
+          <span id="wordCountBadge" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">0 words</span>
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload a PDF file containing French words and English meanings">
+          <div class="drop-zone-title">Upload or Drop a PDF File</div>
+          <div class="drop-zone-sub">Extracts "French Word - English Meaning" pairs client-side</div>
+          <input type="file" id="pdfFileInput" class="file-input-hidden" accept=".pdf,application/pdf" />
+        </div>
+
+        <div id="importStatus" class="status-msg" role="status"></div>
+
+        <div class="textarea-label">
+          <span>Paste or Edit Pairs (French - English)</span>
+          <span>1 pair per line</span>
+        </div>
+        <textarea
+          id="wordListInput"
+          class="word-textarea"
+          placeholder="bonjour - hello&#10;château - castle&#10;garçon - boy&#10;cœur - heart&#10;être - to be"
+          aria-label="Word list pairs"
+        ></textarea>
+
+        <div class="list-actions">
+          <button type="button" id="applyListBtn" class="btn-primary">Save &amp; Apply List</button>
+          <button type="button" id="loadSampleBtn" class="btn-soft">Load Sample List</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Configure PDF.js worker if library loaded
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      const STORAGE_KEY = "french_spelling_bee_state_v1";
+      const ACCENT_CHARS = [
+        "é", "è", "ê", "ë",
+        "à", "â",
+        "ç",
+        "î", "ï",
+        "ô",
+        "ù", "û", "ü",
+        "œ", "æ",
+        "’", "-"
+      ];
+
+      const SAMPLE_WORDS_TEXT = [
+        "bonjour - hello",
+        "château - castle",
+        "garçon - boy",
+        "français - French",
+        "cœur - heart",
+        "l’école - the school",
+        "aujourd’hui - today",
+        "rendez-vous - appointment",
+        "crème brûlée - burnt cream dessert",
+        "noël - Christmas",
+        "naïve - naive (feminine)",
+        "où - where",
+        "goût - taste",
+        "hôtel - hotel",
+        "fenêtre - window",
+        "être - to be",
+        "à bientôt - see you soon",
+        "ex æquo - tied (equal rank)",
+        "déjà vu - already seen",
+        "s’il vous plaît - please"
+      ].join("\n");
+
+      const DEFAULT_STATE = {
+        rawText: SAMPLE_WORDS_TEXT,
+        words: [],
+        currentIndex: 0,
+        correctCount: 0,
+        attemptedCount: 0,
+        streak: 0,
+        missedIndices: [],
+        strictAccents: true,
+        autoSpeak: true,
+        spokenFeedback: true,
+        selectedFrenchVoiceURI: ""
+      };
+
+      let state = loadState();
+      let hasSubmittedCurrent = false;
+      let lastSubmissionResult = null;
+      let availableVoices = [];
+
+      // DOM Elements
+      const progressCounterEl = document.getElementById("progressCounter");
+      const scoreTrackerEl = document.getElementById("scoreTracker");
+      const streakTrackerEl = document.getElementById("streakTracker");
+      const progressFillEl = document.getElementById("progressFill");
+      const meaningDisplayEl = document.getElementById("meaningDisplay");
+      const spellingInputEl = document.getElementById("spellingInput");
+      const accentGridEl = document.getElementById("accentGrid");
+      const strictModeBadgeEl = document.getElementById("strictModeBadge");
+      const hintBoxEl = document.getElementById("hintBox");
+      const hintTextEl = document.getElementById("hintText");
+      const feedbackBoxEl = document.getElementById("feedbackBox");
+      const feedbackTitleEl = document.getElementById("feedbackTitle");
+      const feedbackDetailEl = document.getElementById("feedbackDetail");
+
+      const speakFrenchBtn = document.getElementById("speakFrenchBtn");
+      const speakFrenchSlowBtn = document.getElementById("speakFrenchSlowBtn");
+      const speakEnglishBtn = document.getElementById("speakEnglishBtn");
+      const hintBtn = document.getElementById("hintBtn");
+      const submitBtn = document.getElementById("submitBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const resetProgressBtn = document.getElementById("resetProgressBtn");
+
+      const practiceBodyEl = document.getElementById("practiceBody");
+      const sessionCompleteEl = document.getElementById("sessionComplete");
+      const completeSummaryEl = document.getElementById("completeSummary");
+      const restartAllBtn = document.getElementById("restartAllBtn");
+      const practiceMissedBtn = document.getElementById("practiceMissedBtn");
+
+      const strictAccentsToggle = document.getElementById("strictAccentsToggle");
+      const autoSpeakToggle = document.getElementById("autoSpeakToggle");
+      const spokenFeedbackToggle = document.getElementById("spokenFeedbackToggle");
+      const frenchVoiceSelect = document.getElementById("frenchVoiceSelect");
+
+      const dropZoneEl = document.getElementById("dropZone");
+      const pdfFileInput = document.getElementById("pdfFileInput");
+      const importStatusEl = document.getElementById("importStatus");
+      const wordListInput = document.getElementById("wordListInput");
+      const wordCountBadgeEl = document.getElementById("wordCountBadge");
+      const applyListBtn = document.getElementById("applyListBtn");
+      const loadSampleBtn = document.getElementById("loadSampleBtn");
+
+      // Initialize
+      initAccentButtons();
+      initVoices();
+      syncControlsFromState();
+
+      if (!state.words || state.words.length === 0) {
+        state.words = parseWordPairs(state.rawText || SAMPLE_WORDS_TEXT);
+      }
+      wordListInput.value = state.rawText || "";
+      saveState();
+      renderCurrentWord(false);
+
+      // --- State Persistence ---
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return { ...DEFAULT_STATE };
+          const parsed = JSON.parse(saved);
+          return { ...DEFAULT_STATE, ...parsed };
+        } catch {
+          return { ...DEFAULT_STATE };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function syncControlsFromState() {
+        strictAccentsToggle.checked = Boolean(state.strictAccents);
+        autoSpeakToggle.checked = Boolean(state.autoSpeak);
+        spokenFeedbackToggle.checked = Boolean(state.spokenFeedback);
+        strictModeBadgeEl.textContent = state.strictAccents
+          ? "Strict accents: ON"
+          : "Strict accents: OFF";
+      }
+
+      // --- Parsing Logic ---
+      function isNoisePair(french, english) {
+        if (!french || !english) return true;
+        const fLow = french.toLowerCase();
+        const eLow = english.toLowerCase();
+
+        // Skip table headers and metadata/footer lines
+        if (fLow === "french" && eLow === "english") return true;
+        if (fLow.startsWith("s.no") || fLow === "sr. no." || fLow === "no.") return true;
+        if (fLow.startsWith("*") || fLow.includes("www.") || eLow.includes("www.")) return true;
+        if (fLow.includes("tie breaker") || fLow.includes("for more details")) return true;
+        if (/^\d+$/.test(french)) return true;
+
+        // Skip spaced-out single-letter or ordinal cover-page artifacts (e.g. "R E" / "E E", "th th" / "th")
+        const isCoverArtifact = (s) => {
+          if (/^(?:st|nd|rd|th)(?:\s+(?:st|nd|rd|th))*$/i.test(s)) return true;
+          const parts = s.split(/\s+/);
+          return parts.length >= 2 && parts.every((p) => /^[a-z0-9-]{1,2}$/i.test(p));
+        };
+        if (isCoverArtifact(french) && isCoverArtifact(english)) return true;
+
+        return false;
+      }
+
+      function parseWordPairs(text) {
+        const lines = text.split(/\r?\n/);
+        const pairs = [];
+        const separatorRegex = /\s+(?:-|–|—|\||=|:)\s+|:\s+/;
+
+        for (let rawLine of lines) {
+          let line = rawLine.trim();
+          if (!line) continue;
+
+          let french = "";
+          let english = "";
+
+          if (line.includes("\t")) {
+            let cols = line
+              .split(/\t+/)
+              .map((c) => c.trim())
+              .filter(Boolean);
+
+            // Drop leading serial number column (e.g. "1", "1.", "12)")
+            if (cols.length >= 3 && /^\d+[.)]?$/.test(cols[0])) {
+              cols.shift();
+            } else if (cols.length >= 2 && /^\d+[.)]?\s+/.test(cols[0])) {
+              cols[0] = cols[0].replace(/^\d+[.)]?\s+/, "").trim();
+            }
+
+            if (cols.length >= 2) {
+              french = cols[0];
+              english = cols.slice(1).join(" ").trim();
+            }
+          } else {
+            // Strip common leading list markers like "1.", "1)", "10 ", "•", "- "
+            line = line.replace(/^(?:\d+[.)]?\s+|[•●▪◦]\s*|-\s+)/, "").trim();
+            if (!line) continue;
+
+            const match = line.match(separatorRegex);
+            if (!match) continue;
+
+            const sepIndex = match.index;
+            french = line.slice(0, sepIndex).trim();
+            english = line.slice(sepIndex + match[0].length).trim();
+          }
+
+          if (!isNoisePair(french, english)) {
+            pairs.push({ french, english });
+          }
+        }
+        return pairs;
+      }
+
+      function showImportStatus(message, type = "info") {
+        importStatusEl.textContent = message;
+        importStatusEl.className = `status-msg visible ${type}`;
+      }
+
+      // --- PDF Extraction (PDF.js) ---
+      async function handlePdfFile(file) {
+        if (!file) return;
+        if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+          showImportStatus("Please select a valid PDF file.", "error");
+          return;
+        }
+        const arrayBuffer = await file.arrayBuffer();
+        await extractPdfFromArrayBuffer(arrayBuffer, file.name);
+      }
+
+      async function extractPdfFromArrayBuffer(arrayBuffer, fileName) {
+        if (!window.pdfjsLib) {
+          showImportStatus(
+            "PDF.js could not be loaded. Check your internet connection or paste your word list below.",
+            "error"
+          );
+          return;
+        }
+
+        showImportStatus(`Reading "${fileName}"...`, "info");
+
+        try {
+          const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const extractedLines = [];
+
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const textContent = await page.getTextContent();
+
+            // Group text items into visual lines by Y-coordinate
+            const linesMap = new Map();
+            for (const item of textContent.items) {
+              const str = item.str;
+              if (!str || !str.trim()) continue;
+              const y = Math.round(item.transform[5] / 4) * 4;
+              if (!linesMap.has(y)) linesMap.set(y, []);
+              linesMap.get(y).push({
+                x: item.transform[4],
+                width: item.width || 0,
+                text: str
+              });
+            }
+
+            // Sort lines top-to-bottom (higher Y first in PDF coordinates)
+            const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
+            for (const y of sortedYs) {
+              const itemsOnLine = linesMap.get(y).sort((a, b) => a.x - b.x);
+              // Join items, inserting a tab if there is a large column gap
+              let lineText = "";
+              for (let i = 0; i < itemsOnLine.length; i++) {
+                const curr = itemsOnLine[i];
+                if (i > 0) {
+                  const prev = itemsOnLine[i - 1];
+                  const gap = curr.x - (prev.x + prev.width);
+                  lineText += gap > 22 ? "\t" : " ";
+                }
+                lineText += curr.text;
+              }
+              lineText = lineText.replace(/ {2,}/g, " ").trim();
+              if (lineText) extractedLines.push(lineText);
+            }
+          }
+
+          const rawExtracted = extractedLines.join("\n");
+          const parsedPairs = parseWordPairs(rawExtracted);
+
+          if (parsedPairs.length === 0) {
+            wordListInput.value = rawExtracted;
+            showImportStatus(
+              `Extracted text from "${fileName}", but no "French - English" pairs were detected. Please edit the text below and click Save & Apply List.`,
+              "error"
+            );
+            return;
+          }
+
+          const normalizedText = parsedPairs.map((p) => `${p.french} - ${p.english}`).join("\n");
+          applyNewWordList(normalizedText, parsedPairs);
+          showImportStatus(
+            `Loaded ${parsedPairs.length} word pair${parsedPairs.length === 1 ? "" : "s"} from "${fileName}".`,
+            "success"
+          );
+        } catch (err) {
+          showImportStatus(`Failed to read PDF: ${err.message || "Unknown error"}`, "error");
+        }
+      }
+
+      // Optional query-param loader when served over HTTP (e.g. ?pdf=14th%20IFSB%20Debutant.pdf)
+      (async () => {
+        const params = new URLSearchParams(window.location.search);
+        const pdfParam = params.get("pdf");
+        if (!pdfParam) return;
+        try {
+          showImportStatus(`Loading "${pdfParam}"...`, "info");
+          const res = await fetch(pdfParam);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const buf = await res.arrayBuffer();
+          await extractPdfFromArrayBuffer(buf, pdfParam);
+        } catch (err) {
+          showImportStatus(`Could not load "${pdfParam}": ${err.message}`, "error");
+        }
+      })();
+
+      function applyNewWordList(rawText, preParsedPairs = null) {
+        const pairs = preParsedPairs || parseWordPairs(rawText);
+        if (pairs.length === 0) {
+          showImportStatus(
+            'No valid pairs found. Use the format "French Word - English Meaning" (one per line).',
+            "error"
+          );
+          return false;
+        }
+
+        state.rawText = rawText;
+        state.words = pairs;
+        state.currentIndex = 0;
+        state.correctCount = 0;
+        state.attemptedCount = 0;
+        state.streak = 0;
+        state.missedIndices = [];
+        wordListInput.value = rawText;
+        saveState();
+        renderCurrentWord(state.autoSpeak);
+        return true;
+      }
+
+      // --- Accent Buttons ---
+      function initAccentButtons() {
+        accentGridEl.innerHTML = "";
+        for (const ch of ACCENT_CHARS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "accent-btn";
+          btn.textContent = ch;
+          btn.title = `Insert "${ch}"`;
+          btn.setAttribute("aria-label", `Insert ${ch}`);
+          btn.addEventListener("click", () => insertAtCursor(spellingInputEl, ch));
+          accentGridEl.appendChild(btn);
+        }
+      }
+
+      function insertAtCursor(input, char) {
+        if (input.disabled) return;
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+        const value = input.value;
+        input.value = value.slice(0, start) + char + value.slice(end);
+        const newPos = start + char.length;
+        input.focus();
+        input.setSelectionRange(newPos, newPos);
+      }
+
+      // --- Web Speech API ---
+      function initVoices() {
+        if (!("speechSynthesis" in window)) return;
+
+        const populate = () => {
+          availableVoices = window.speechSynthesis.getVoices() || [];
+          const frenchVoices = availableVoices.filter((v) =>
+            v.lang.toLowerCase().startsWith("fr")
+          );
+
+          const currentSelection = state.selectedFrenchVoiceURI;
+          frenchVoiceSelect.innerHTML = "";
+
+          if (frenchVoices.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "Default French (fr-FR)";
+            frenchVoiceSelect.appendChild(opt);
+            return;
+          }
+
+          frenchVoices.sort((a, b) => {
+            const aFr = a.lang.toLowerCase() === "fr-fr" ? 0 : 1;
+            const bFr = b.lang.toLowerCase() === "fr-fr" ? 0 : 1;
+            if (aFr !== bFr) return aFr - bFr;
+            return a.name.localeCompare(b.name);
+          });
+
+          for (const voice of frenchVoices) {
+            const opt = document.createElement("option");
+            opt.value = voice.voiceURI;
+            opt.textContent = `${voice.name} (${voice.lang})`;
+            frenchVoiceSelect.appendChild(opt);
+          }
+
+          if (currentSelection && frenchVoices.some((v) => v.voiceURI === currentSelection)) {
+            frenchVoiceSelect.value = currentSelection;
+          } else {
+            frenchVoiceSelect.value = frenchVoices[0].voiceURI;
+            state.selectedFrenchVoiceURI = frenchVoices[0].voiceURI;
+            saveState();
+          }
+        };
+
+        populate();
+        if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+          window.speechSynthesis.onvoiceschanged = populate;
+        }
+      }
+
+      function pickEnglishVoice() {
+        if (!availableVoices.length) {
+          availableVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        }
+        return (
+          availableVoices.find((v) => v.lang.toLowerCase() === "en-us") ||
+          availableVoices.find((v) => v.lang.toLowerCase().startsWith("en-us")) ||
+          availableVoices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
+          null
+        );
+      }
+
+      function pickFrenchVoice() {
+        if (!availableVoices.length) {
+          availableVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        }
+        if (state.selectedFrenchVoiceURI) {
+          const chosen = availableVoices.find((v) => v.voiceURI === state.selectedFrenchVoiceURI);
+          if (chosen) return chosen;
+        }
+        return (
+          availableVoices.find((v) => v.lang.toLowerCase() === "fr-fr") ||
+          availableVoices.find((v) => v.lang.toLowerCase().startsWith("fr")) ||
+          null
+        );
+      }
+
+      function speakText(text, lang, rate = 1.0, activeBtn = null) {
+        if (!("speechSynthesis" in window) || !text) return;
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        utterance.rate = rate;
+
+        if (lang.startsWith("fr")) {
+          const frVoice = pickFrenchVoice();
+          if (frVoice) utterance.voice = frVoice;
+        } else {
+          const enVoice = pickEnglishVoice();
+          if (enVoice) utterance.voice = enVoice;
+        }
+
+        if (activeBtn) {
+          activeBtn.classList.add("speaking");
+          const clear = () => activeBtn.classList.remove("speaking");
+          utterance.onend = clear;
+          utterance.onerror = clear;
+        }
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      // --- Spelling Normalization & Checking ---
+      function normalizeForComparison(str, strictAccents) {
+        let s = str
+          .trim()
+          .toLowerCase()
+          .replace(/[’‘`]/g, "'")
+          .replace(/\s+/g, " ");
+
+        if (!strictAccents) {
+          s = s
+            .replace(/œ/g, "oe")
+            .replace(/æ/g, "ae")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        }
+        return s;
+      }
+
+      function buildHint(frenchWord) {
+        const tokens = frenchWord.trim().split(/\s+/);
+        const maskedTokens = tokens.map((token) => {
+          if (token.length <= 2) return `${token[0]} (${token.length})`;
+          const first = token[0];
+          const last = token[token.length - 1];
+          const middle = "_".repeat(Math.max(1, token.length - 2));
+          return `${first}${middle}${last}`;
+        });
+        const totalChars = frenchWord.trim().length;
+        return `${maskedTokens.join(" ")} (${totalChars} characters)`;
+      }
+
+      // --- Practice Flow & Rendering ---
+      function updateStatsUI() {
+        const total = state.words.length;
+        const currentDisplay = total === 0 ? 0 : Math.min(state.currentIndex + 1, total);
+        progressCounterEl.textContent = `${currentDisplay} / ${total}`;
+
+        const accuracy =
+          state.attemptedCount > 0
+            ? Math.round((state.correctCount / state.attemptedCount) * 100)
+            : 0;
+        scoreTrackerEl.textContent =
+          state.attemptedCount > 0
+            ? `${state.correctCount} / ${state.attemptedCount} (${accuracy}%)`
+            : "0 / 0";
+        streakTrackerEl.textContent = String(state.streak);
+
+        const pct = total > 0 ? Math.min(100, Math.round((state.currentIndex / total) * 100)) : 0;
+        progressFillEl.style.width = `${pct}%`;
+        wordCountBadgeEl.textContent = `${total} word${total === 1 ? "" : "s"}`;
+      }
+
+      function renderCurrentWord(shouldAutoSpeak = false) {
+        updateStatsUI();
+
+        if (!state.words || state.words.length === 0) {
+          practiceBodyEl.classList.remove("hidden");
+          sessionCompleteEl.classList.remove("visible");
+          meaningDisplayEl.textContent = "Load or paste a word list to begin";
+          spellingInputEl.value = "";
+          spellingInputEl.disabled = true;
+          submitBtn.disabled = true;
+          hintBtn.disabled = true;
+          speakFrenchBtn.disabled = true;
+          speakFrenchSlowBtn.disabled = true;
+          speakEnglishBtn.disabled = true;
+          return;
+        }
+
+        if (state.currentIndex >= state.words.length) {
+          practiceBodyEl.classList.add("hidden");
+          sessionCompleteEl.classList.add("visible");
+          progressFillEl.style.width = "100%";
+
+          const accuracy =
+            state.attemptedCount > 0
+              ? Math.round((state.correctCount / state.attemptedCount) * 100)
+              : 0;
+          completeSummaryEl.textContent = `You scored ${state.correctCount} out of ${state.attemptedCount} (${accuracy}%).`;
+
+          if (state.missedIndices.length > 0) {
+            practiceMissedBtn.style.display = "inline-flex";
+            practiceMissedBtn.textContent = `Practice ${state.missedIndices.length} Missed Word${
+              state.missedIndices.length === 1 ? "" : "s"
+            }`;
+          } else {
+            practiceMissedBtn.style.display = "none";
+          }
+          return;
+        }
+
+        practiceBodyEl.classList.remove("hidden");
+        sessionCompleteEl.classList.remove("visible");
+
+        const current = state.words[state.currentIndex];
+        meaningDisplayEl.textContent = current.english;
+
+        hasSubmittedCurrent = false;
+        lastSubmissionResult = null;
+        spellingInputEl.value = "";
+        spellingInputEl.disabled = false;
+        spellingInputEl.className = "spelling-input";
+        hintBoxEl.classList.remove("visible");
+        feedbackBoxEl.className = "feedback-box";
+
+        submitBtn.style.display = "inline-flex";
+        submitBtn.disabled = false;
+        hintBtn.disabled = false;
+        retryBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        speakFrenchBtn.disabled = false;
+        speakFrenchSlowBtn.disabled = false;
+        speakEnglishBtn.disabled = false;
+
+        spellingInputEl.focus();
+
+        if (shouldAutoSpeak) {
+          speakText(current.french, "fr-FR", 0.95, speakFrenchBtn);
+        }
+      }
+
+      function checkSpelling() {
+        if (hasSubmittedCurrent || state.currentIndex >= state.words.length) return;
+
+        const current = state.words[state.currentIndex];
+        const userAnswer = spellingInputEl.value;
+        if (!userAnswer.trim()) {
+          spellingInputEl.focus();
+          return;
+        }
+
+        hasSubmittedCurrent = true;
+        state.attemptedCount += 1;
+
+        const normalizedUser = normalizeForComparison(userAnswer, state.strictAccents);
+        const normalizedTarget = normalizeForComparison(current.french, state.strictAccents);
+        const isCorrect = normalizedUser === normalizedTarget;
+
+        spellingInputEl.disabled = true;
+        submitBtn.style.display = "none";
+        hintBtn.disabled = true;
+        retryBtn.style.display = "inline-flex";
+        nextBtn.style.display = "inline-flex";
+
+        if (isCorrect) {
+          lastSubmissionResult = "correct";
+          state.correctCount += 1;
+          state.streak += 1;
+          spellingInputEl.classList.add("correct");
+          feedbackBoxEl.className = "feedback-box visible success";
+          feedbackTitleEl.textContent = "Correct!";
+          feedbackDetailEl.innerHTML = `Spelling: <span class="correct-word-reveal">${escapeHtml(
+            current.french
+          )}</span>`;
+
+          if (state.spokenFeedback) {
+            speakText("Correct", "en-US", 1.0);
+          }
+        } else {
+          lastSubmissionResult = "incorrect";
+          state.streak = 0;
+          if (!state.missedIndices.includes(state.currentIndex)) {
+            state.missedIndices.push(state.currentIndex);
+          }
+          spellingInputEl.classList.add("incorrect");
+          feedbackBoxEl.className = "feedback-box visible error";
+          feedbackTitleEl.textContent = "Incorrect";
+          feedbackDetailEl.innerHTML = `Correct spelling: <span class="correct-word-reveal">${escapeHtml(
+            current.french
+          )}</span>`;
+
+          if (state.spokenFeedback) {
+            speakText("Incorrect", "en-US", 1.0);
+          }
+        }
+
+        saveState();
+        updateStatsUI();
+      }
+
+      function retryQuestion() {
+        if (!hasSubmittedCurrent || state.currentIndex >= state.words.length) return;
+
+        if (lastSubmissionResult === "correct") {
+          state.correctCount = Math.max(0, state.correctCount - 1);
+          state.attemptedCount = Math.max(0, state.attemptedCount - 1);
+          state.streak = Math.max(0, state.streak - 1);
+        } else if (lastSubmissionResult === "incorrect") {
+          state.attemptedCount = Math.max(0, state.attemptedCount - 1);
+          state.missedIndices = state.missedIndices.filter((idx) => idx !== state.currentIndex);
+        }
+
+        hasSubmittedCurrent = false;
+        lastSubmissionResult = null;
+        spellingInputEl.value = "";
+        spellingInputEl.disabled = false;
+        spellingInputEl.className = "spelling-input";
+        hintBoxEl.classList.remove("visible");
+        feedbackBoxEl.className = "feedback-box";
+
+        submitBtn.style.display = "inline-flex";
+        submitBtn.disabled = false;
+        hintBtn.disabled = false;
+        retryBtn.style.display = "none";
+        nextBtn.style.display = "none";
+
+        saveState();
+        updateStatsUI();
+        spellingInputEl.focus();
+      }
+
+      function advanceToNextWord() {
+        if (state.currentIndex < state.words.length) {
+          state.currentIndex += 1;
+          saveState();
+          renderCurrentWord(state.autoSpeak);
+        }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // --- Event Listeners ---
+      speakFrenchBtn.addEventListener("click", () => {
+        const current = state.words[state.currentIndex];
+        if (current) speakText(current.french, "fr-FR", 0.95, speakFrenchBtn);
+      });
+
+      speakFrenchSlowBtn.addEventListener("click", () => {
+        const current = state.words[state.currentIndex];
+        if (current) speakText(current.french, "fr-FR", 0.58, speakFrenchSlowBtn);
+      });
+
+      speakEnglishBtn.addEventListener("click", () => {
+        const current = state.words[state.currentIndex];
+        if (current) speakText(current.english, "en-US", 1.0, speakEnglishBtn);
+      });
+
+      hintBtn.addEventListener("click", () => {
+        const current = state.words[state.currentIndex];
+        if (!current) return;
+        hintTextEl.textContent = buildHint(current.french);
+        hintBoxEl.classList.add("visible");
+        spellingInputEl.focus();
+      });
+
+      submitBtn.addEventListener("click", checkSpelling);
+      retryBtn.addEventListener("click", retryQuestion);
+      nextBtn.addEventListener("click", advanceToNextWord);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        if (document.activeElement === wordListInput) return;
+        if (state.currentIndex >= state.words.length) return;
+
+        e.preventDefault();
+        if (!hasSubmittedCurrent) {
+          checkSpelling();
+        } else {
+          advanceToNextWord();
+        }
+      });
+
+      strictAccentsToggle.addEventListener("change", () => {
+        state.strictAccents = strictAccentsToggle.checked;
+        syncControlsFromState();
+        saveState();
+      });
+
+      autoSpeakToggle.addEventListener("change", () => {
+        state.autoSpeak = autoSpeakToggle.checked;
+        saveState();
+      });
+
+      spokenFeedbackToggle.addEventListener("change", () => {
+        state.spokenFeedback = spokenFeedbackToggle.checked;
+        saveState();
+      });
+
+      frenchVoiceSelect.addEventListener("change", () => {
+        state.selectedFrenchVoiceURI = frenchVoiceSelect.value;
+        saveState();
+      });
+
+      shuffleBtn.addEventListener("click", () => {
+        if (!state.words || state.words.length < 2) return;
+        const shuffled = [...state.words];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        state.words = shuffled;
+        state.currentIndex = 0;
+        state.correctCount = 0;
+        state.attemptedCount = 0;
+        state.streak = 0;
+        state.missedIndices = [];
+        saveState();
+        renderCurrentWord(state.autoSpeak);
+      });
+
+      resetProgressBtn.addEventListener("click", () => {
+        state.currentIndex = 0;
+        state.correctCount = 0;
+        state.attemptedCount = 0;
+        state.streak = 0;
+        state.missedIndices = [];
+        saveState();
+        renderCurrentWord(state.autoSpeak);
+      });
+
+      restartAllBtn.addEventListener("click", () => {
+        state.currentIndex = 0;
+        state.correctCount = 0;
+        state.attemptedCount = 0;
+        state.streak = 0;
+        state.missedIndices = [];
+        saveState();
+        renderCurrentWord(state.autoSpeak);
+      });
+
+      practiceMissedBtn.addEventListener("click", () => {
+        const missedWords = state.missedIndices
+          .map((idx) => state.words[idx])
+          .filter(Boolean);
+        if (missedWords.length === 0) return;
+
+        state.words = missedWords;
+        state.currentIndex = 0;
+        state.correctCount = 0;
+        state.attemptedCount = 0;
+        state.streak = 0;
+        state.missedIndices = [];
+        saveState();
+        renderCurrentWord(state.autoSpeak);
+      });
+
+      applyListBtn.addEventListener("click", () => {
+        const ok = applyNewWordList(wordListInput.value);
+        if (ok) {
+          showImportStatus(
+            `Saved ${state.words.length} word pair${state.words.length === 1 ? "" : "s"} to your browser.`,
+            "success"
+          );
+        }
+      });
+
+      loadSampleBtn.addEventListener("click", () => {
+        applyNewWordList(SAMPLE_WORDS_TEXT);
+        showImportStatus(`Loaded ${state.words.length} sample French words.`, "success");
+      });
+
+      dropZoneEl.addEventListener("click", () => pdfFileInput.click());
+      dropZoneEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pdfFileInput.click();
+        }
+      });
+
+      pdfFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handlePdfFile(file);
+        pdfFileInput.value = "";
+      });
+
+      dropZoneEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZoneEl.classList.add("dragover");
+      });
+
+      dropZoneEl.addEventListener("dragleave", () => {
+        dropZoneEl.classList.remove("dragover");
+      });
+
+      dropZoneEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZoneEl.classList.remove("dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handlePdfFile(file);
+      });
+    })();
+  </script>
+</body>
+</html>
+
